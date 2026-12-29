@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light only" />
+  <title>Mi Pequeña Fabiana</title>
+  <style>
+    :root {
+      color-scheme: light only;
+      --bg-1: #23191d;
+      --bg-2: #3b262d;
+      --envelope: #e7d7c9;
+      --envelope-dark: #d2beae;
+      --flap: #dec9b8;
+      --wax: #7d2538;
+      --wax-dark: #5b1827;
+      --paper: #fcf8f2;
+      --paper-border: #e6dac8;
+      --ink: #23181b;
+      --muted: #57464b;
+      --accent: #6b2d56;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background: radial-gradient(circle at top, var(--bg-2), var(--bg-1));
+      overflow-x: hidden;
+    }
+
+    .scene {
+      width: min(440px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: #f3e4dc;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      margin: 0;
+      color: #fff8f3;
+      font-size: clamp(1.9rem, 6vw, 2.5rem);
+      font-weight: 600;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: min(360px, 100%);
+      height: 245px;
+      margin-top: 48px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .paper-peek {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      height: 195px;
+      background: var(--paper);
+      border: 1px solid var(--paper-border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      text-align: left;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      transform: translateY(0);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+
+    .envelope-wrap.open .paper-peek {
+      transform: translateY(-96px);
+      z-index: 5;
+    }
+
+    .paper-peek h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+
+    .paper-peek p {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .envelope-body {
+      position: absolute;
+      inset: 0;
+      background: var(--envelope);
+      border-radius: 12px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .envelope-body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, transparent 49.5%, var(--envelope-dark) 50%) left / 50% 100% no-repeat,
+        linear-gradient(-135deg, transparent 49.5%, var(--envelope-dark) 50%) right / 50% 100% no-repeat;
+      clip-path: polygon(0 100%, 50% 42%, 100% 100%);
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 132px;
+      background: var(--flap);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 3;
+    }
+
+    .envelope-wrap.open .flap {
+      transform: rotateX(180deg);
+      z-index: 0;
+    }
+
+    .seal {
+      position: absolute;
+      left: 50%;
+      top: 96px;
+      width: 58px;
+      height: 58px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #9d344b, var(--wax) 65%, var(--wax-dark));
+      color: #fff5f7;
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      z-index: 4;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .envelope-wrap.open .seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+      pointer-events: none;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-family: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: #f5e6dc;
+      color: #2c1b21;
+      font-weight: 600;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff8f3;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .reader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 11, 14, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 18px;
+      z-index: 999;
+    }
+
+    .reader-overlay.active { display: grid; }
+
+    .full-paper {
+      position: relative;
+      width: min(740px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--paper);
+      border: 1px solid var(--paper-border);
+      border-radius: 16px;
+      padding: clamp(24px, 5vw, 48px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+      line-height: 1.78;
+      color: var(--ink);
+    }
+
+    .close-x {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: #efe3d3;
+      color: var(--ink);
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      font-size: 1.15rem;
+    }
+
+    .full-paper h1 {
+      margin: 0 0 18px;
+      font-size: clamp(1.5rem, 4vw, 2.1rem);
+      color: var(--accent);
+    }
+
+    .phrases-box {
+      border: 1px dashed #b99cb0;
+      background: #f6eef4;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 28px;
+    }
+
+    .phrases-toggle {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .notes-area {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .note-card {
+      background: #fff;
+      border: 1px solid #d9c6d3;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    .note-card .badge {
+      display: inline-block;
+      margin-right: 8px;
+      font-size: 1.15rem;
+    }
+
+    .remaining-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .note-btn {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid #b99cb0;
+      padding: 10px 16px;
+      font-size: 1.1rem;
+    }
+
+    .letter-body p {
+      margin: 0 0 16px;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .reader-footer {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--paper-border);
+    }
+
+    .full-paper,
+    .full-paper .letter-body,
+    .full-paper .letter-body p,
+    .full-paper .letter-body strong,
+    .note-card,
+    .paper-peek,
+    .paper-peek p {
+      color: #23181b !important;
+      -webkit-text-fill-color: #23181b !important;
+    }
+
+    .full-paper h1,
+    .paper-peek h2 {
+      color: #6b2d56 !important;
+      -webkit-text-fill-color: #6b2d56 !important;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="scene">
+    <p class="eyebrow">Mi Pequeña Fabiana</p>
+    <h1 class="hero-title">Tienes un regalito</h1>
+
+    <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="Abrir sobre">
+      <div class="paper-peek" id="paperPeek">
+        <h2>Mi niña linda</h2>
+        <p>Toca este papel para leerlo en pantalla completa.</p>
+      </div>
+      <div class="envelope-body"></div>
+      <div class="flap"></div>
+      <div class="seal">💜</div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-primary" id="mainBtn" type="button">Te amo💜</button>
+      <button class="btn-secondary hidden" id="closeBtn" type="button">Cerrar sobre</button>
+    </div>
+  </main>
+
+  <section class="reader-overlay" id="readerOverlay" aria-modal="true" role="dialog">
+    <article class="full-paper">
+      <button class="close-x" id="backToEnvelopeBtn" type="button" aria-label="Volver al sobre">✕</button>
+      <h1>Mi niña linda</h1>
+
+      <div class="phrases-box">
+        <button class="phrases-toggle" id="phrasesToggleBtn" type="button">Frases 💜</button>
+        <div id="phrasesContent" class="hidden">
+          <div class="notes-area" id="openedNotes"></div>
+          <div class="remaining-row" id="remainingButtons"></div>
+        </div>
+      </div>
+
+      <div class="letter-body">
+        <p>A veces las palabras se me quedan cortas, pero hoy quiero intentarlo, porque mereces saber todo lo que llevo dentro y lo importante que eres para mí.</p>
+        <p>Entre tantas personas que existen en este mundo, fuiste tú la única que logró hacerme ver la vida de una manera diferente. Desde que llegaste, los días comunes se volvieron bonitos, los pequeños momentos comenzaron a tener un significado especial y hasta las cosas más sencillas se sienten extraordinarias cuando puedo compartirlas contigo. Me haces feliz de una forma que no conocía, de esa manera tan bonita que no necesita grandes acontecimientos, porque a veces basta con saber que estás ahí para que todo esté bien.</p>
+        <p>Me encanta sentir que lo nuestro es solo nuestro, que tenemos una conexión que no necesito explicar porque simplemente la siento. Me encanta saber que puedo confiar en tu cariño, en tu amor y en ese lugar tan especial que me das, uno que no se parece a nada que haya sentido antes. Y quiero que sepas que tú tienes exactamente ese mismo lugar en mí. Un lugar que no comparto, que no cambiaría por nada y que deseo seguir cuidando mientras la vida me lo permita.</p>
+        <p>Quiero ser esa persona con la que puedas sentirte en paz, con quien no tengas que fingir estar bien cuando no lo estás, con quien puedas ser tú misma sin miedo a ser juzgada. Quiero celebrar tus alegrías, abrazarte en tus días difíciles, escucharte incluso cuando no encuentres las palabras y recordarte lo maravillosa que eres cuando tú misma llegues a olvidarlo. No quiero estar solamente en tus momentos bonitos; también quiero acompañarte cuando las cosas no salgan como esperabas.</p>
+        <p>También te confieso que me da miedo perderte. No porque dude de ti, sino porque cuando alguien llega a significar tanto, la sola idea de imaginar una vida sin esa persona duele de una manera difícil de explicar. Me importas muchísimo, y precisamente por eso quiero aprender a amarte de la manera más bonita posible: sin convertir mis miedos en tus cargas, sin limitarte y sin hacerte sentir que debes demostrarme constantemente cuánto me quieres. Quiero que mi amor sea un lugar seguro para ti, no una preocupación. Que nunca sientas que tienes que dejar de ser tú para que yo pueda quedarme.</p>
+        <p>No te prometo que todos los días serán perfectos, porque sé que habrá momentos difíciles, diferencias, días en los que no sepamos cómo expresar lo que sentimos y ocasiones en las que necesitaremos un poquito más de paciencia. Pero sí puedo prometerte que quiero seguir intentando, hablando, comprendiendo, aprendiendo y encontrando motivos para elegirnos. Porque para mí amar no es solamente sentir bonito cuando todo está bien; también es tener la voluntad de cuidar lo que tenemos cuando las cosas se ponen difíciles.</p>
+        <p>Quiero seguir conociéndote, incluso en esas pequeñas partes de ti que todavía no descubro. Quiero conocer tus sueños, tus inseguridades, tus pensamientos más profundos, tus manías, tus días buenos y tus días no tan buenos. Quiero que nunca sientas que dejas de sorprenderme, porque incluso cuando crea conocerte por completo, siempre habrá algo nuevo que me haga enamorarme un poquito más de ti.</p>
+        <p>Te amo con una confianza tan tranquila que, aun extrañándote a cada rato, sé que mi corazón está seguro contigo. Y aunque no siempre encuentre la manera perfecta de expresarlo, quiero que nunca dudes de lo mucho que significas para mí. Eres una de esas personas que uno no encuentra dos veces, de esas que llegan sin avisar y terminan convirtiéndose en una parte indispensable de la felicidad.</p>
+        <p>Gracias por quererme, por darme tu tiempo, por compartir tu vida conmigo y por permitirme conocer ese lado de ti que quizás no todos tienen la oportunidad de conocer. Gracias por cada palabra, cada detalle, cada risa y cada instante que, aunque parezca pequeño, guardo con muchísimo cariño.</p>
+        <p>Si alguna vez te preguntas qué tan importante eres para mí, recuerda que no eres simplemente alguien a quien amo: eres alguien a quien quiero seguir eligiendo, con quien quiero seguir construyendo recuerdos y a quien deseo seguir haciendo feliz.</p>
+        <p>Y si pudiera volver atrás, ponerme nuevamente frente a todas las personas del mundo y tener la oportunidad de escoger a alguien, no lo pensaría dos veces: volvería a buscarte, volvería a encontrarte y volvería a elegirte a ti.</p>
+        <p>No sé qué nos tenga preparado la vida, pero sí sé algo: mientras tenga la oportunidad de compartirla contigo, quiero hacerlo con amor, paciencia, sinceridad y todas las ganas del mundo.</p>
+        <p>Te amo, y si hay algo que deseo que jamás olvides, es que entre tantas casualidades de la vida, tú eres mi elección favorita.</p>
+        <p><strong>Con todo mi amor, Fabiana ❤️</strong></p>
+      </div>
+
+      <div class="reader-footer">
+        <button class="btn-secondary" style="color:#23181b;border-color:#cbb9c5;" id="returnEnvelopeBtn" type="button">Volver al sobre</button>
+        <button class="btn-primary" style="background:#23181b;color:#fff8f3;" id="closeFromReaderBtn" type="button">Cerrar sobre</button>
+      </div>
+    </article>
+  </section>
+
+  <script>
+    const NOTES = [
+      { id: 1, emoji: "💘", text: "Te amo con una confianza tan tranquila que, aun extrañándote en cada rato, sé que mi corazón está seguro contigo, y por eso te quiero cada día un poquito más." },
+      { id: 2, emoji: "🕰", text: "A veces las palabras se quedan cortas para expresar lo mucho que significas en mi vida, pero hoy quise detener el tiempo un instante para recordártelo..." },
+      { id: 3, emoji: "✨", text: "Entre tantas personas en el mundo, solo tú lograste que lo mirara distinto, y desde entonces sé que mi amor por ti es único, porque no hay nadie que pueda ser lo que tú eres para mí." }
+    ];
+
+    const envelope = document.getElementById("envelope");
+    const paperPeek = document.getElementById("paperPeek");
+    const mainBtn = document.getElementById("mainBtn");
+    const closeBtn = document.getElementById("closeBtn");
+    const readerOverlay = document.getElementById("readerOverlay");
+    const phrasesToggleBtn = document.getElementById("phrasesToggleBtn");
+    const phrasesContent = document.getElementById("phrasesContent");
+    const openedNotes = document.getElementById("openedNotes");
+    const remainingButtons = document.getElementById("remainingButtons");
+
+    let isOpen = false;
+    let phrasesExpanded = false;
+    const openedIds = [];
+
+    function setEnvelopeOpen(open) {
+      isOpen = open;
+      envelope.classList.toggle("open", open);
+      closeBtn.classList.toggle("hidden", !open);
+      mainBtn.textContent = open ? "Leer completa" : "Te amo💜";
+    }
+
+    function openReader() {
+      if (!isOpen) setEnvelopeOpen(true);
+      readerOverlay.classList.add("active");
+    }
+
+    function closeReader() {
+      readerOverlay.classList.remove("active");
+    }
+
+    function renderNotes() {
+      openedNotes.innerHTML = openedIds
+        .map((id) => {
+          const n = NOTES.find((item) => item.id === id);
+          return `<div class="note-card"><span class="badge">${n.emoji}</span>${n.text}</div>`;
+        })
+        .join("");
+
+      const remaining = NOTES.filter((item) => !openedIds.includes(item.id));
+      remainingButtons.innerHTML = "";
+      remaining.forEach((n) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "note-btn";
+        btn.textContent = n.emoji;
+        btn.setAttribute("aria-label", `Abrir papelito ${n.emoji}`);
+        btn.addEventListener("click", () => {
+          openedIds.push(n.id);
+          renderNotes();
+        });
+        remainingButtons.appendChild(btn);
+      });
+    }
+
+    envelope.addEventListener("click", () => {
+      if (!isOpen) {
+        setEnvelopeOpen(true);
+      } else {
+        openReader();
+      }
+    });
+
+    paperPeek.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openReader();
+    });
+
+    mainBtn.addEventListener("click", () => {
+      if (!isOpen) setEnvelopeOpen(true);
+      else openReader();
+    });
+
+    closeBtn.addEventListener("click", () => {
+      closeReader();
+      setEnvelopeOpen(false);
+    });
+
+    document.getElementById("backToEnvelopeBtn").addEventListener("click", closeReader);
+    document.getElementById("returnEnvelopeBtn").addEventListener("click", closeReader);
+    document.getElementById("closeFromReaderBtn").addEventListener("click", () => {
+      closeReader();
+      setEnvelopeOpen(false);
+    });
+
+    readerOverlay.addEventListener("click", (e) => {
+      if (e.target === readerOverlay) closeReader();
+    });
+
+    phrasesToggleBtn.addEventListener("click", () => {
+      phrasesExpanded = !phrasesExpanded;
+      phrasesContent.classList.toggle("hidden", !phrasesExpanded);
+      if (phrasesExpanded && openedIds.length === 0 && remainingButtons.children.length === 0) {
+        renderNotes();
+      }
+    });
+
+    renderNotes();
+  </script>
+</body>
+</html>
